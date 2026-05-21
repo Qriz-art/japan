@@ -1,0 +1,441 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nihongo Master - Zen Learning Dashboard</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Hanken Grotesk', sans-serif;
+        }
+
+        .flashcard-container {
+            perspective: 1000px;
+        }
+
+        .flashcard-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .flashcard-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front,
+        .flashcard-back {
+            backface-visibility: hidden;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+
+        .zen-shadow {
+            box-shadow: 0px 4px 20px rgba(26, 35, 126, 0.08);
+        }
+
+        .audio-wave.active {
+            animation: pulse-sakura 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse-sakura {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(254, 151, 185, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 15px rgba(254, 151, 185, 0);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .flashcard-container {
+                height: 400px !important;
+            }
+
+            .text-big {
+                font-size: 80px !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-[#f9f9f9] text-[#1a1c1c] overflow-hidden">
+
+<header class="fixed top-0 z-50 bg-white border-b border-gray-200 flex justify-between items-center px-6 py-4 w-full">
+    <span class="font-serif text-2xl font-medium text-[#000666]">Nihongo Master</span>
+
+    <div class="flex items-center gap-6">
+        <span class="material-symbols-outlined text-gray-500">menu_book</span>
+        <span class="material-symbols-outlined text-gray-500">volume_up</span>
+        <span class="material-symbols-outlined text-gray-500">account_circle</span>
+    </div>
+</header>
+
+<div class="flex h-screen pt-20">
+
+    <aside class="fixed h-full left-0 top-0 w-64 hidden lg:flex flex-col bg-white border-r border-gray-200 z-40 pt-24">
+        <div class="px-6 mb-8">
+            <h2 class="text-2xl font-bold text-[#000666]">Dasbor</h2>
+            <p class="text-gray-500">Ruang Belajar Zen Anda</p>
+        </div>
+
+        <nav class="flex flex-col gap-2 px-4">
+            <a id="belajar-btn" class="flex items-center gap-3 p-3 bg-pink-100 text-pink-900 rounded-lg font-bold cursor-pointer">
+                <span class="material-symbols-outlined">style</span>
+                Belajar
+            </a>
+
+            <a id="kamus-btn" class="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-100 rounded-lg cursor-pointer">
+                <span class="material-symbols-outlined">auto_stories</span>
+                Kamus
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 lg:ml-64 flex flex-col items-center justify-center p-4 md:p-8 overflow-auto">
+
+        <!-- HALAMAN KAMUS -->
+        <div id="kamus-page" class="hidden w-full max-w-6xl mx-auto">
+            <h1 class="text-3xl font-bold text-[#000666] mb-6">Kamus Kanji N5</h1>
+
+            <div id="kamus-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+        </div>
+
+        <!-- HALAMAN FLASHCARD -->
+        <div id="flashcard-page" class="w-full flex flex-col items-center">
+
+        <div class="flashcard-container w-[90vw] max-w-md h-[450px] mb-8">
+
+            <div class="flashcard-inner w-full h-full relative" id="flashcard">
+
+                <div class="flashcard-front bg-white border rounded-xl zen-shadow flex flex-col items-center justify-center p-6">
+                    <span id="kanji-display" class="text-big text-[80px] md:text-[120px] font-serif text-[#000666]"></span>
+                </div>
+
+                <div class="flashcard-back bg-white border rounded-xl zen-shadow flex flex-col overflow-hidden">
+
+                    <div class="h-20 bg-pink-100 flex items-center justify-center">
+                        <span class="text-xl font-semibold text-pink-900">Arti</span>
+                    </div>
+
+                    <div class="flex-1 flex flex-col items-center justify-center p-4 text-center">
+
+                        <p class="text-[10px] text-gray-400 uppercase tracking-widest">Cara Baca</p>
+
+                        <p id="hiragana-display" class="text-2xl md:text-3xl font-semibold text-[#000666] my-1"></p>
+
+                        <p id="romaji-display" class="text-sm text-gray-500 italic"></p>
+
+                        <div class="w-10 h-[1px] bg-gray-200 my-3"></div>
+
+                        <p class="text-[10px] text-gray-400 uppercase tracking-widest">Terjemahan</p>
+
+                        <p id="arti-display" class="text-3xl md:text-4xl font-bold text-[#000666]"></p>
+
+                        <button id="audio-btn" class="mt-4 w-12 h-12 md:w-16 md:h-16 rounded-full border-2 border-[#000666] flex items-center justify-center text-[#000666] hover:bg-[#000666] hover:text-white transition-all">
+                            <span class="material-symbols-outlined text-[24px] md:text-[32px]">volume_up</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4 md:gap-8 w-full justify-center">
+
+            <button id="btn-prev" class="px-4 py-2 md:px-6 md:py-3 rounded-full border border-[#000666] text-[#000666] hover:bg-[#000666] hover:text-white text-sm md:text-base transition-all">
+                Sebelum
+            </button>
+
+            <div id="dots-container" class="flex gap-2 h-4 items-center"></div>
+
+            <button id="btn-next" class="px-4 py-2 md:px-6 md:py-3 rounded-full bg-[#000666] text-white hover:bg-blue-900 text-sm md:text-base transition-all">
+                Lanjut
+            </button>
+        </div>
+    </div>
+    </main>
+</div>
+
+<script src="data-n5.js"></script>
+<script src="data-n4.js"></script>
+
+<script>
+
+    // DATA SEKARANG DIAMBIL DARI:
+    // data-n5.js
+    // data-n4.js
+    // dan seterusnya
+
+    let currentIndex = 0;
+
+    const flashcard = document.getElementById('flashcard');
+    const dotsContainer = document.getElementById('dots-container');
+
+    // FLIP CARD
+    flashcard.addEventListener('click', () => {
+        flashcard.classList.toggle('is-flipped');
+    });
+
+    // DOTS
+    function initDots() {
+        dotsContainer.innerHTML = '';
+
+        flashcardsData.forEach((_, i) => {
+            const dot = document.createElement('div');
+
+            dot.className = i === 0
+                ? 'w-2 h-2 rounded-full bg-[#000666]'
+                : 'w-2 h-2 rounded-full bg-gray-300';
+
+            dotsContainer.appendChild(dot);
+        });
+    }
+
+    // UPDATE CARD
+    function updateCard(index) {
+
+        flashcard.classList.remove('is-flipped');
+
+        setTimeout(() => {
+
+            document.getElementById('kanji-display').innerText = flashcardsData[index].kanji;
+
+            document.getElementById('hiragana-display').innerText = flashcardsData[index].hiragana;
+
+            document.getElementById('romaji-display').innerText = flashcardsData[index].romaji;
+
+            document.getElementById('arti-display').innerText = flashcardsData[index].arti;
+
+            const dots = dotsContainer.querySelectorAll('div');
+
+            dots.forEach((dot, i) => {
+                dot.className = i === index
+                    ? 'w-2 h-2 rounded-full bg-[#000666]'
+                    : 'w-2 h-2 rounded-full bg-gray-300';
+            });
+
+        }, 200);
+    }
+
+    // BUTTON PREV
+    document.getElementById('btn-prev').addEventListener('click', () => {
+
+        currentIndex--;
+
+        if (currentIndex < 0) {
+            currentIndex = flashcardsData.length - 1;
+        }
+
+        updateCard(currentIndex);
+    });
+
+    // BUTTON NEXT
+    document.getElementById('btn-next').addEventListener('click', () => {
+
+        currentIndex++;
+
+        if (currentIndex >= flashcardsData.length) {
+            currentIndex = 0;
+        }
+
+        updateCard(currentIndex);
+    });
+
+    // AUDIO JAPANESE VOICE
+    document.getElementById('audio-btn').addEventListener('click', (e) => {
+
+        e.stopPropagation();
+
+        const btn = e.currentTarget;
+
+        const icon = btn.querySelector('.material-symbols-outlined');
+
+        btn.classList.add('audio-wave', 'active');
+
+        icon.innerText = 'graphic_eq';
+
+        speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(
+            flashcardsData[currentIndex].hiragana
+        );
+
+        utterance.lang = 'ja-JP';
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+
+        utterance.onend = () => {
+            btn.classList.remove('audio-wave', 'active');
+            icon.innerText = 'volume_up';
+        };
+
+        speechSynthesis.speak(utterance);
+    });
+
+    // KEYBOARD SUPPORT
+    document.addEventListener('keydown', (e) => {
+
+        if (e.key === 'ArrowRight') {
+            document.getElementById('btn-next').click();
+        }
+
+        if (e.key === 'ArrowLeft') {
+            document.getElementById('btn-prev').click();
+        }
+
+        if (e.key === ' ') {
+            e.preventDefault();
+            flashcard.classList.toggle('is-flipped');
+        }
+    });
+
+    // LEVEL DATA
+    const allLevels = {
+        n5: flashcardsDataN5,
+        n4: flashcardsDataN4
+    };
+
+    let currentLevel = 'n5';
+    let flashcardsData = allLevels[currentLevel];
+
+    // PILIH LEVEL
+    const levelModal = document.createElement('div');
+
+    levelModal.id = 'level-modal';
+
+    levelModal.className = 'fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4';
+
+    levelModal.innerHTML = `
+        <div class="bg-white rounded-3xl p-6 w-full max-w-md">
+            <h2 class="text-2xl font-bold text-[#000666] mb-6 text-center">
+                Pilih Level JLPT
+            </h2>
+
+            <div class="grid grid-cols-2 gap-4">
+                <button class="level-btn bg-[#000666] text-white rounded-2xl py-4" data-level="n5">N5</button>
+                <button class="level-btn bg-[#000666] text-white rounded-2xl py-4" data-level="n4">N4</button>
+                <button class="bg-gray-200 text-gray-500 rounded-2xl py-4">N3</button>
+                <button class="bg-gray-200 text-gray-500 rounded-2xl py-4">N2</button>
+                <button class="bg-gray-200 text-gray-500 rounded-2xl py-4 col-span-2">N1</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(levelModal);
+
+    // KAMUS PAGE
+    const kamusBtn = document.getElementById('kamus-btn');
+    const levelButtons = () => document.querySelectorAll('.level-btn');
+    const kamusPage = document.getElementById('kamus-page');
+    const flashcardPage = document.getElementById('flashcard-page');
+    const kamusGrid = document.getElementById('kamus-grid');
+
+    function renderKamus() {
+        kamusGrid.innerHTML = '';
+
+        flashcardsData.forEach((item, index) => {
+            const card = document.createElement('div');
+
+            card.className = 'bg-white rounded-2xl border p-4 zen-shadow cursor-pointer hover:scale-105 transition-all';
+
+            card.innerHTML = `
+                <div class="text-5xl text-center font-serif text-[#000666] mb-3">
+                    ${item.kanji}
+                </div>
+
+                <div class="text-center">
+                    <p class="font-semibold text-[#000666]">${item.hiragana}</p>
+                    <p class="text-sm text-gray-500 italic">${item.romaji}</p>
+                    <p class="mt-2 font-bold">${item.arti}</p>
+                </div>
+            `;
+
+            card.addEventListener('click', () => {
+                currentIndex = index;
+                updateCard(currentIndex);
+
+                kamusPage.classList.add('hidden');
+                flashcardPage.classList.remove('hidden');
+            });
+
+            kamusGrid.appendChild(card);
+        });
+    }
+
+    kamusBtn.addEventListener('click', () => {
+
+        levelModal.classList.remove('hidden');
+        levelModal.classList.add('flex');
+
+        levelButtons().forEach(btn => {
+            btn.onclick = () => {
+
+                currentLevel = btn.dataset.level;
+                flashcardsData = allLevels[currentLevel];
+
+                renderKamus();
+
+                flashcardPage.classList.add('hidden');
+                kamusPage.classList.remove('hidden');
+
+                kamusBtn.classList.add('bg-pink-100', 'text-pink-900', 'font-bold');
+                belajarBtn.classList.remove('bg-pink-100', 'text-pink-900', 'font-bold');
+
+                levelModal.classList.add('hidden');
+                levelModal.classList.remove('flex');
+            };
+        });
+    });
+
+    const belajarBtn = document.getElementById('belajar-btn');
+
+    belajarBtn.addEventListener('click', () => {
+
+        levelModal.classList.remove('hidden');
+        levelModal.classList.add('flex');
+
+        levelButtons().forEach(btn => {
+            btn.onclick = () => {
+
+                currentLevel = btn.dataset.level;
+                flashcardsData = allLevels[currentLevel];
+
+                currentIndex = 0;
+                updateCard(currentIndex);
+
+                kamusPage.classList.add('hidden');
+                flashcardPage.classList.remove('hidden');
+
+                belajarBtn.classList.add('bg-pink-100', 'text-pink-900', 'font-bold');
+                kamusBtn.classList.remove('bg-pink-100', 'text-pink-900', 'font-bold');
+
+                levelModal.classList.add('hidden');
+                levelModal.classList.remove('flex');
+            };
+        });
+    });
+
+    // START
+    updateCard(currentIndex);
+    renderKamus();
+
+</script>
+
+</body>
+</html>
