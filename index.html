@@ -111,7 +111,7 @@
     <main class="flex-1 lg:ml-64 flex flex-col items-center justify-center p-4 md:p-8 overflow-auto">
 
         <!-- HALAMAN KAMUS -->
-        <div id="kamus-page" class="hidden w-full max-w-6xl mx-auto">
+        <div id="kamus-page" class="hidden w-full max-w-6xl mx-auto pt-6 pb-24 lg:pt-0 lg:pb-0">
             <h1 class="text-3xl font-bold text-[#000666] mb-6">Kamus Kanji N5</h1>
 
             <div id="kamus-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
@@ -170,6 +170,21 @@
         </div>
     </div>
     </main>
+</div>
+
+<!-- BOTTOM NAV MOBILE -->
+<div class="fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 flex lg:hidden z-50">
+
+    <button id="mobile-belajar-btn" class="flex-1 flex flex-col items-center justify-center py-3 text-[#000666] font-bold">
+        <span class="material-symbols-outlined">style</span>
+        <span class="text-sm">Belajar</span>
+    </button>
+
+    <button id="mobile-kamus-btn" class="flex-1 flex flex-col items-center justify-center py-3 text-gray-500">
+        <span class="material-symbols-outlined">menu_book</span>
+        <span class="text-sm">Kamus</span>
+    </button>
+
 </div>
 
 <script src="data-n5.js"></script>
@@ -404,6 +419,24 @@
     });
 
     const belajarBtn = document.getElementById('belajar-btn');
+    const mobileBelajarBtn = document.getElementById('mobile-belajar-btn');
+    const mobileKamusBtn = document.getElementById('mobile-kamus-btn');
+
+    mobileKamusBtn.addEventListener('click', () => {
+        kamusBtn.click();
+
+        mobileKamusBtn.classList.add('text-[#000666]', 'font-bold');
+        mobileBelajarBtn.classList.remove('text-[#000666]', 'font-bold');
+        mobileBelajarBtn.classList.add('text-gray-500');
+    });
+
+    mobileBelajarBtn.addEventListener('click', () => {
+        belajarBtn.click();
+
+        mobileBelajarBtn.classList.add('text-[#000666]', 'font-bold');
+        mobileKamusBtn.classList.remove('text-[#000666]', 'font-bold');
+        mobileKamusBtn.classList.add('text-gray-500');
+    });
 
     belajarBtn.addEventListener('click', () => {
 
